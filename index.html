@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Laporan Kerja">
+<meta name="theme-color" content="#2e7d32">
+<title>農作業日報 / Laporan Kerja</title>
+<style>
+:root{
+  --green:#2e7d32;--green-light:#4caf50;--green-pale:#e8f5e9;
+  --green-mid:#c8e6c9;--amber:#f57f17;--red:#c62828;
+  --gray:#546e7a;--gray-light:#eceff1;--border:#a5d6a7;
+  --text:#1a2e1a;--shadow:0 2px 8px rgba(0,0,0,0.12);--radius:12px;
+  --font:'Hiragino Kaku Gothic ProN','Meiryo','Yu Gothic',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:#f1f8e9;color:var(--text);min-height:100vh;padding-bottom:40px;}
+
+header{background:linear-gradient(135deg,#1b5e20,#2e7d32,#388e3c);color:#fff;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 3px 10px rgba(0,0,0,.2);}
+.header-left{display:flex;align-items:center;gap:10px;}
+.header-left .icon{font-size:1.8rem;}
+header h1{font-size:1.1rem;font-weight:700;line-height:1.3;}
+header p{font-size:.72rem;opacity:.85;}
+.lang-btn{background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.7);color:#fff;border-radius:22px;padding:9px 15px;font-size:.95rem;font-weight:700;cursor:pointer;font-family:var(--font);white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .2s;}
+.lang-btn:active{background:rgba(255,255,255,.35);}
+
+.tab-bar{display:flex;background:var(--green);border-bottom:3px solid var(--green-light);}
+.tab-btn{flex:1;padding:13px 8px;background:none;border:none;color:rgba(255,255,255,.7);font-size:.88rem;font-weight:600;cursor:pointer;font-family:var(--font);display:flex;flex-direction:column;align-items:center;gap:3px;-webkit-tap-highlight-color:transparent;}
+.tab-btn .tab-icon{font-size:1.2rem;}
+.tab-btn.active{color:#fff;background:rgba(255,255,255,.15);border-bottom:3px solid #ffeb3b;margin-bottom:-3px;}
+
+.main{padding:16px;max-width:600px;margin:0 auto;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+.card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden;border:1.5px solid var(--border);}
+.card-header{background:var(--green-pale);border-bottom:2px solid var(--green-mid);padding:12px 16px;display:flex;align-items:center;gap:8px;}
+.card-header .ch-icon{font-size:1.3rem;}
+.card-header h2{font-size:1.05rem;font-weight:700;color:var(--green);}
+.card-body{padding:16px;}
+
+.form-row{margin-bottom:14px;}
+label{display:block;font-size:1rem;font-weight:700;color:var(--green);margin-bottom:6px;line-height:1.4;}
+label .sub{font-size:.8rem;font-weight:400;color:#666;display:block;margin-top:2px;}
+label .req{color:var(--red);font-size:.8rem;margin-left:4px;}
+
+input[type=date],input[type=number],input[type=text],select,textarea{
+  width:100%;padding:13px 14px;font-size:1.05rem;border:2px solid var(--border);
+  border-radius:8px;background:#fff;color:var(--text);font-family:var(--font);
+  transition:border-color .2s;-webkit-appearance:none;appearance:none;
+}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24'%3E%3Cpath fill='%232e7d32' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:40px;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--green-light);box-shadow:0 0 0 3px rgba(76,175,80,.2);}
+textarea{resize:vertical;min-height:90px;line-height:1.7;}
+
+/* 観察フレーズボタン */
+.phrase-wrap{margin-bottom:8px;}
+.phrase-title{font-size:.82rem;font-weight:700;color:var(--green);margin-bottom:6px;}
+.phrase-btns{display:flex;flex-wrap:wrap;gap:6px;}
+.phrase-btn{background:var(--green-pale);border:1.5px solid var(--green-mid);border-radius:20px;padding:7px 13px;font-size:.88rem;color:var(--green);cursor:pointer;font-family:var(--font);font-weight:600;-webkit-tap-highlight-color:transparent;line-height:1.3;text-align:left;}
+.phrase-btn:active{background:var(--green-mid);}
+.phrase-btn.selected{background:var(--green);color:#fff;border-color:var(--green);}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:16px;border:none;border-radius:10px;font-size:1.05rem;font-weight:700;cursor:pointer;font-family:var(--font);transition:all .2s;-webkit-tap-highlight-color:transparent;}
+.btn:active{transform:scale(.97);}
+.btn-green{background:linear-gradient(135deg,#388e3c,#2e7d32);color:#fff;box-shadow:0 4px 12px rgba(46,125,50,.35);}
+.btn-amber{background:linear-gradient(135deg,#f9a825,#f57f17);color:#fff;box-shadow:0 4px 12px rgba(245,127,23,.35);}
+.btn-gray{background:var(--gray-light);color:var(--gray);border:2px solid #cfd8dc;}
+.btn-red{background:linear-gradient(135deg,#e53935,#c62828);color:#fff;}
+.btn-sm{padding:10px 14px;font-size:.9rem;border-radius:8px;width:auto;}
+
+/* ステッパー */
+.stepper{display:flex;align-items:center;border:2px solid var(--border);border-radius:8px;overflow:hidden;}
+.stepper button{width:52px;height:52px;border:none;font-size:1.6rem;cursor:pointer;font-weight:700;-webkit-tap-highlight-color:transparent;}
+.step-minus{background:#ffebee;color:var(--red);}
+.step-plus{background:#e8f5e9;color:var(--green);}
+.step-minus:active{background:#ffcdd2;}
+.step-plus:active{background:#c8e6c9;}
+.stepper input{flex:1;text-align:center;border:none;border-left:2px solid var(--border);border-right:2px solid var(--border);border-radius:0;font-size:1.3rem;font-weight:700;padding:10px 0;}
+.stepper input:focus{box-shadow:none;}
+
+/* プレビュー */
+.preview-label{font-size:.85rem;font-weight:700;color:var(--green);margin-bottom:6px;margin-top:14px;}
+.preview-box{background:#f9fbe7;border:2px dashed var(--green-light);border-radius:10px;padding:14px;font-size:.95rem;line-height:1.9;white-space:pre-wrap;word-break:break-all;color:#1a2e1a;min-height:100px;}
+.preview-box.empty{color:#999;font-style:italic;display:flex;align-items:center;justify-content:center;}
+.preview-id{background:#fff8e1;border-color:#f9a825;}
+.sep{height:2px;background:var(--green-mid);margin:14px 0;}
+.copy-area{margin-top:12px;display:flex;flex-direction:column;gap:10px;}
+.copy-row{display:flex;gap:8px;}
+.copy-row .btn{flex:1;padding:13px 8px;font-size:.95rem;}
+
+/* マスタ */
+.master-list{list-style:none;margin-bottom:12px;}
+.master-list li{display:flex;align-items:center;padding:0 0 0 14px;background:var(--green-pale);border-radius:8px;margin-bottom:8px;border:1.5px solid var(--green-mid);min-height:52px;}
+.master-list li span{flex:1;font-size:.95rem;padding:12px 0;line-height:1.4;}
+.del-btn{width:52px;height:52px;background:#ffebee;border:none;border-left:1.5px solid #ffcdd2;color:var(--red);font-size:1.4rem;font-weight:700;cursor:pointer;border-radius:0 7px 7px 0;display:flex;align-items:center;justify-content:center;flex-shrink:0;-webkit-tap-highlight-color:rgba(198,40,40,.2);}
+.del-btn:active{background:#ffcdd2;}
+.add-row{display:flex;gap:8px;align-items:stretch;flex-direction:column;}
+.add-row .inputs{display:flex;gap:8px;}
+.add-row input{flex:1;}
+.add-row .hint-sm{font-size:.78rem;color:var(--gray);margin-top:2px;}
+
+/* 履歴 */
+.history-item{background:#fff;border:1.5px solid var(--border);border-radius:10px;margin-bottom:12px;overflow:hidden;}
+.history-head{background:var(--green-pale);padding:10px 14px;border-bottom:1px solid var(--green-mid);}
+.history-head .h-date{font-weight:700;color:var(--green);font-size:1rem;}
+.history-body{padding:12px 14px;font-size:.88rem;line-height:1.8;white-space:pre-wrap;color:var(--text);}
+.history-body-id{background:#fff8e1;border-top:1px dashed #f9a825;padding:12px 14px;font-size:.88rem;line-height:1.8;white-space:pre-wrap;}
+.history-actions{padding:10px 14px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--gray-light);}
+
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:#1b5e20;color:#fff;padding:13px 22px;border-radius:30px;font-size:.95rem;font-weight:700;box-shadow:0 4px 16px rgba(0,0,0,.25);opacity:0;transition:all .3s;z-index:999;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="icon">🌾</div>
+    <div>
+      <h1 id="hTitle">農作業 日報アプリ</h1>
+      <p id="hSub">新鮮組 作業記録 → LINE送信</p>
+    </div>
+  </div>
+  <button class="lang-btn" id="langToggle">🇮🇩 Indonesia</button>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" id="tab-report">
+    <span class="tab-icon">📝</span><span id="tabReport">日報入力</span>
+  </button>
+  <button class="tab-btn" id="tab-master">
+    <span class="tab-icon">⚙️</span><span id="tabMaster">マスタ登録</span>
+  </button>
+  <button class="tab-btn" id="tab-history">
+    <span class="tab-icon">📋</span><span id="tabHistory">送信履歴</span>
+  </button>
+</div>
+
+<div class="main">
+
+  <!-- 日報入力 -->
+  <div class="tab-content active" id="content-report">
+
+    <div class="card">
+      <div class="card-header"><span class="ch-icon">📅</span><h2 id="lBasic">基本情報</h2></div>
+      <div class="card-body">
+        <div class="form-row">
+          <label id="lDate">作業日 <span class="req">※</span></label>
+          <input type="date" id="workDate">
+        </div>
+        <div class="form-row">
+          <label id="lWorkerName">担当者名 <span class="req">※</span></label>
+          <input type="text" id="workerName">
+        </div>
+        <div class="form-row">
+          <label id="lCount">作業人数 <span class="req">※</span></label>
+          <div class="stepper">
+            <button class="step-minus" id="btnMinus">－</button>
+            <input type="number" id="workerCount" value="1" min="1" max="99">
+            <button class="step-plus" id="btnPlus">＋</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="ch-icon">🚜</span><h2 id="lWork">作業内容</h2></div>
+      <div class="card-body">
+        <div class="form-row">
+          <label id="lWorkName">作業名 <span class="req">※</span></label>
+          <select id="workName"><option value="">--</option></select>
+        </div>
+        <div class="form-row">
+          <label id="lDistrict">地区<span class="sub" id="lDistrictSub">（複数可：例 東地区・南地区）</span></label>
+          <input type="text" id="district">
+        </div>
+        <div class="form-row">
+          <label id="lField">圃場番号<span class="sub" id="lFieldSub">（複数可：例 3号・7号・12号）</span></label>
+          <input type="text" id="fieldNo">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><span class="ch-icon">👀</span><h2 id="lObs">圃場観察報告</h2></div>
+      <div class="card-body">
+        <!-- よく使うフレーズ -->
+        <div class="phrase-wrap">
+          <div class="phrase-title" id="lPhraseTitle">▼ よく使うフレーズをタップして追加</div>
+          <div class="phrase-btns" id="phraseBtns"></div>
+        </div>
+        <div class="form-row">
+          <label id="lObsInput">観察内容・特記事項</label>
+          <textarea id="observation"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- プレビュー -->
+    <div class="card">
+      <div class="card-header"><span class="ch-icon">💬</span><h2 id="lPreview">LINEプレビュー</h2></div>
+      <div class="card-body">
+        <p class="preview-label">🇯🇵 <span id="lPrevJA">日本語メッセージ</span></p>
+        <div class="preview-box empty" id="previewJA">--</div>
+        <div class="copy-row" style="margin-top:8px;">
+          <button class="btn btn-amber" id="btnCopyJA">📋 <span id="lCopyJA">日本語コピー</span></button>
+        </div>
+
+        <div class="sep"></div>
+
+        <p class="preview-label">🇮🇩 <span id="lPrevID">インドネシア語メッセージ</span></p>
+        <div class="preview-box preview-id empty" id="previewID">--</div>
+        <div class="copy-row" style="margin-top:8px;">
+          <button class="btn btn-amber" id="btnCopyID">📋 <span id="lCopyID">インドネシア語コピー</span></button>
+        </div>
+
+        <div class="sep"></div>
+        <div class="copy-area">
+          <button class="btn btn-green" id="btnCopyBoth">📋 <span id="lCopyBoth">両方まとめてコピー</span></button>
+          <button class="btn btn-green" id="btnSave">💾 <span id="lSave">送信履歴に保存</span></button>
+          <button class="btn btn-gray"  id="btnReset">🔄 <span id="lReset">入力をリセット</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- マスタ登録 -->
+  <div class="tab-content" id="content-master">
+    <div class="card">
+      <div class="card-header"><span class="ch-icon">🚜</span><h2 id="lMasterTitle">作業名の登録</h2></div>
+      <div class="card-body">
+        <ul class="master-list" id="workNameList"></ul>
+        <div class="add-row">
+          <p class="hint-sm" id="lMasterHint">日本語／インドネシア語 の形式で登録してください</p>
+          <div class="inputs">
+            <input type="text" id="newWorkJA" placeholder="田植え">
+            <input type="text" id="newWorkID" placeholder="Tanam padi">
+          </div>
+          <button class="btn btn-green btn-sm" id="addWorkNameBtn" style="margin-top:8px;">＋ <span id="lAdd">追加</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 送信履歴 -->
+  <div class="tab-content" id="content-history">
+    <div id="historyList"></div>
+    <div style="margin-top:16px;">
+      <button class="btn btn-red" id="btnClearHistory">🗑️ <span id="lClearHist">履歴をすべて削除</span></button>
+    </div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 言語 =====
+var lang = 'ja';
+
+// よく使うフレーズ（日本語／インドネシア語）
+var PHRASES = [
+  { ja:'水位正常',               id:'Ketinggian air normal' },
+  { ja:'水位低い',               id:'Ketinggian air rendah' },
+  { ja:'水位高い',               id:'Ketinggian air tinggi' },
+  { ja:'病害虫の発生なし',       id:'Tidak ada hama/penyakit' },
+  { ja:'病害虫を発見',           id:'Ditemukan hama/penyakit' },
+  { ja:'生育順調',               id:'Pertumbuhan baik' },
+  { ja:'生育遅れ気味',           id:'Pertumbuhan agak lambat' },
+  { ja:'雑草が多い',             id:'Banyak gulma' },
+  { ja:'除草作業が必要',         id:'Perlu penyiangan' },
+  { ja:'作業完了',               id:'Pekerjaan selesai' },
+  { ja:'天気良好',               id:'Cuaca cerah' },
+  { ja:'雨のため中断',           id:'Dihentikan karena hujan' },
+  { ja:'特記事項なし',           id:'Tidak ada catatan khusus' },
+];
+
+// ラベル辞書
+var L = {
+  hTitle:      { ja:'農作業 日報アプリ',          id:'Aplikasi Laporan Kerja' },
+  hSub:        { ja:'新鮮組 作業記録 → LINE送信', id:'Shinsen-Gumi Laporan → Kirim LINE' },
+  langBtn:     { ja:'🇮🇩 Indonesia',              id:'🇯🇵 日本語' },
+  tabReport:   { ja:'日報入力',    id:'Laporan' },
+  tabMaster:   { ja:'マスタ登録',  id:'Master' },
+  tabHistory:  { ja:'送信履歴',    id:'Riwayat' },
+  lBasic:      { ja:'基本情報',             id:'Informasi Dasar' },
+  lDate:       { ja:'作業日 ※',            id:'Tanggal Kerja ※' },
+  lWorkerName: { ja:'担当者名 ※',          id:'Nama Pekerja ※' },
+  lCount:      { ja:'作業人数 ※',          id:'Jumlah Pekerja ※' },
+  lWork:       { ja:'作業内容',             id:'Isi Pekerjaan' },
+  lWorkName:   { ja:'作業名 ※',            id:'Nama Pekerjaan ※' },
+  lDistrict:   { ja:'地区',                 id:'Wilayah' },
+  lDistrictSub:{ ja:'（複数可：例 東地区・南地区）', id:'（bisa lebih dari satu）' },
+  lField:      { ja:'圃場番号',             id:'No. Lahan' },
+  lFieldSub:   { ja:'（複数可：例 3号・7号・12号）', id:'（bisa lebih dari satu）' },
+  lObs:        { ja:'圃場観察報告',         id:'Laporan Observasi Lahan' },
+  lPhraseTitle:{ ja:'▼ よく使うフレーズをタップして追加', id:'▼ Ketuk frasa yang sering digunakan' },
+  lObsInput:   { ja:'観察内容・特記事項',   id:'Isi Observasi / Catatan Khusus' },
+  lPreview:    { ja:'LINEプレビュー',       id:'Preview LINE' },
+  lPrevJA:     { ja:'日本語メッセージ',     id:'Pesan Bahasa Jepang' },
+  lPrevID:     { ja:'インドネシア語メッセージ', id:'Pesan Bahasa Indonesia' },
+  lCopyJA:     { ja:'日本語コピー',         id:'Salin Jepang' },
+  lCopyID:     { ja:'インドネシア語コピー', id:'Salin Indonesia' },
+  lCopyBoth:   { ja:'両方まとめてコピー',   id:'Salin Keduanya' },
+  lSave:       { ja:'送信履歴に保存',       id:'Simpan ke Riwayat' },
+  lReset:      { ja:'入力をリセット',       id:'Reset Isian' },
+  lMasterTitle:{ ja:'作業名の登録',         id:'Daftar Nama Pekerjaan' },
+  lMasterHint: { ja:'日本語／インドネシア語 の形式で登録', id:'Daftarkan dalam format Jepang／Indonesia' },
+  lAdd:        { ja:'追加',                 id:'Tambah' },
+  lClearHist:  { ja:'履歴をすべて削除',     id:'Hapus Semua Riwayat' },
+};
+
+var PH = {
+  workerName:  { ja:'例）田中・鈴木・山田',        id:'Contoh: Budi, Siti, Ahmad' },
+  district:    { ja:'例）東地区・南地区',           id:'Contoh: Sektor Timur, Sektor Selatan' },
+  fieldNo:     { ja:'例）3号・7号・12号',           id:'Contoh: No.3, No.7, No.12' },
+  observation: { ja:'フレーズを選ぶか、自由に入力', id:'Pilih frasa atau ketik bebas' },
+  newWorkJA:   { ja:'田植え',                       id:'田植え（日本語）' },
+  newWorkID:   { ja:'Tanam padi',                   id:'Tanam padi (Indonesia)' },
+};
+
+function applyLang() {
+  Object.keys(L).forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = L[id][lang];
+  });
+  Object.keys(PH).forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.placeholder = PH[id][lang];
+  });
+  renderPhraseBtns();
+  renderMasterList();
+  updatePreview();
+  renderHistory();
+}
+
+document.getElementById('langToggle').addEventListener('click', function() {
+  lang = lang === 'ja' ? 'id' : 'ja';
+  applyLang();
+});
+
+// ===== ストレージ =====
+var KEYS = { workNames:'shinsen_id2_workNames', history:'shinsen_id2_history' };
+// デフォルト作業名：{ja, id} オブジェクト配列
+var DEFAULT_WORKS = [
+  {ja:'田植え',    id:'Tanam padi'},
+  {ja:'代かき',    id:'Persiapan lahan'},
+  {ja:'草刈り',    id:'Potong rumput'},
+  {ja:'施肥',      id:'Pemupukan'},
+  {ja:'農薬散布',  id:'Semprot pestisida'},
+  {ja:'水管理',    id:'Manajemen air'},
+  {ja:'収穫',      id:'Panen'},
+  {ja:'乾燥調製',  id:'Pengeringan'},
+];
+
+function loadWorks() {
+  try { var v=localStorage.getItem(KEYS.workNames); return v?JSON.parse(v):DEFAULT_WORKS.slice(); }
+  catch(e){ return DEFAULT_WORKS.slice(); }
+}
+function saveWorks(arr){ try{localStorage.setItem(KEYS.workNames,JSON.stringify(arr));}catch(e){} }
+function loadHistory() {
+  try { var v=localStorage.getItem(KEYS.history); return v?JSON.parse(v):[]; }
+  catch(e){ return []; }
+}
+function saveHistory(arr){ try{localStorage.setItem(KEYS.history,JSON.stringify(arr));}catch(e){} }
+
+// ===== タブ =====
+['report','master','history'].forEach(function(name) {
+  document.getElementById('tab-'+name).addEventListener('click', function() {
+    document.querySelectorAll('.tab-content').forEach(function(el){el.classList.remove('active');});
+    document.querySelectorAll('.tab-btn').forEach(function(el){el.classList.remove('active');});
+    document.getElementById('content-'+name).classList.add('active');
+    document.getElementById('tab-'+name).classList.add('active');
+  });
+});
+
+// ===== 人数 =====
+document.getElementById('btnMinus').addEventListener('click', function(){
+  var el=document.getElementById('workerCount');
+  el.value=Math.max(1,(parseInt(el.value)||1)-1); updatePreview();
+});
+document.getElementById('btnPlus').addEventListener('click', function(){
+  var el=document.getElementById('workerCount');
+  el.value=Math.min(99,(parseInt(el.value)||1)+1); updatePreview();
+});
+
+['workDate','workerName','workerCount','workName','district','fieldNo','observation'].forEach(function(id){
+  var el=document.getElementById(id);
+  if(el){el.addEventListener('change',updatePreview);el.addEventListener('input',updatePreview);}
+});
+
+// ===== フレーズボタン =====
+function renderPhraseBtns() {
+  var wrap = document.getElementById('phraseBtns');
+  wrap.innerHTML = '';
+  var obs = document.getElementById('observation').value;
+  PHRASES.forEach(function(p) {
+    var txt = p[lang];
+    var btn = document.createElement('button');
+    btn.className = 'phrase-btn' + (obs.indexOf(p.ja)!==-1||obs.indexOf(p.id)!==-1?' selected':'');
+    btn.setAttribute('type','button');
+    btn.textContent = txt;
+    btn.addEventListener('click', function() {
+      var ta = document.getElementById('observation');
+      // 日本語・インドネシア語どちらで入力されていても日本語で管理
+      var cur = ta.value;
+      // すでに含まれているか確認（両言語で）
+      if(cur.indexOf(p.ja)!==-1 || cur.indexOf(p.id)!==-1) {
+        // 削除（両言語対応）
+        cur = cur.replace(p.ja,'').replace(p.id,'').replace(/^[。．\n]+|[。．\n]+$/g,'').replace(/。{2,}/g,'。').trim();
+      } else {
+        // 追加（常に日本語で内部保持）
+        cur = cur ? cur + '。' + p.ja : p.ja;
+      }
+      ta.value = cur;
+      renderPhraseBtns();
+      updatePreview();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+// ===== メッセージ生成 =====
+// 観察報告：内部は日本語で保持、インドネシア語メッセージ時は変換
+function obsToID(jaText) {
+  if(!jaText) return '';
+  var result = jaText;
+  PHRASES.forEach(function(p){
+    result = result.split(p.ja).join(p.id);
+  });
+  return result;
+}
+
+function buildJA() {
+  var dateVal = document.getElementById('workDate').value;
+  var worker  = document.getElementById('workerName').value.trim();
+  var count   = document.getElementById('workerCount').value;
+  var workObj = getSelectedWork();
+  var dist    = document.getElementById('district').value.trim();
+  var field   = document.getElementById('fieldNo').value.trim();
+  var obs     = document.getElementById('observation').value.trim();
+  if(!dateVal || !workObj) return null;
+  var p=dateVal.split('-');
+  var dow=['日','月','火','水','木','金','土'][new Date(Number(p[0]),Number(p[1])-1,Number(p[2])).getDay()];
+  var msg='🌾 農作業日報 🌾\n';
+  msg+='━━━━━━━━━━━━\n';
+  msg+='📅 作業日：'+p[0]+'年'+p[1]+'月'+p[2]+'日（'+dow+'）\n';
+  if(worker) msg+='👤 担当者：'+worker+'\n';
+  msg+='👷 作業人数：'+count+'名\n';
+  msg+='━━━━━━━━━━━━\n';
+  msg+='🚜 作業名：'+workObj.ja+'\n';
+  if(dist)  msg+='📍 地　区：'+dist+'\n';
+  if(field) msg+='🔢 圃場番号：'+field+'\n';
+  if(obs){msg+='━━━━━━━━━━━━\n';msg+='👀 圃場観察報告：\n'+obs+'\n';}
+  msg+='━━━━━━━━━━━━\n';
+  msg+='（新鮮組）';
+  return msg;
+}
+
+function buildID() {
+  var dateVal = document.getElementById('workDate').value;
+  var worker  = document.getElementById('workerName').value.trim();
+  var count   = document.getElementById('workerCount').value;
+  var workObj = getSelectedWork();
+  var dist    = document.getElementById('district').value.trim();
+  var field   = document.getElementById('fieldNo').value.trim();
+  var obs     = document.getElementById('observation').value.trim();
+  if(!dateVal || !workObj) return null;
+  var p=dateVal.split('-');
+  var HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  var BULAN=['','Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  var dow=HARI[new Date(Number(p[0]),Number(p[1])-1,Number(p[2])).getDay()];
+  var obsID = obsToID(obs);
+  var msg='🌾 Laporan Kerja Pertanian 🌾\n';
+  msg+='━━━━━━━━━━━━\n';
+  msg+='📅 Tanggal：'+dow+', '+Number(p[2])+' '+BULAN[Number(p[1])]+' '+p[0]+'\n';
+  if(worker) msg+='👤 Pekerja：'+worker+'\n';
+  msg+='👷 Jumlah：'+count+' orang\n';
+  msg+='━━━━━━━━━━━━\n';
+  msg+='🚜 Pekerjaan：'+workObj.id+'\n';
+  if(dist)  msg+='📍 Wilayah：'+dist+'\n';
+  if(field) msg+='🔢 No. Lahan：'+field+'\n';
+  if(obsID){msg+='━━━━━━━━━━━━\n';msg+='👀 Laporan Observasi：\n'+obsID+'\n';}
+  msg+='━━━━━━━━━━━━\n';
+  msg+='（Shinsen-Gumi）';
+  return msg;
+}
+
+function getSelectedWork() {
+  var val = document.getElementById('workName').value;
+  if(!val) return null;
+  var works = loadWorks();
+  for(var i=0;i<works.length;i++){ if(works[i].ja+'／'+works[i].id===val) return works[i]; }
+  return null;
+}
+
+function updatePreview() {
+  var ja=buildJA(), id=buildID();
+  var emptyMsg = lang==='ja'?'↑ 作業日と作業名を入力してください':'↑ Masukkan tanggal dan nama pekerjaan';
+  var boxJA=document.getElementById('previewJA');
+  var boxID=document.getElementById('previewID');
+  if(ja){boxJA.textContent=ja;boxJA.classList.remove('empty');}
+  else{boxJA.textContent=emptyMsg;boxJA.classList.add('empty');}
+  if(id){boxID.textContent=id;boxID.classList.remove('empty');}
+  else{boxID.textContent=emptyMsg;boxID.classList.add('empty');}
+}
+
+// ===== コピー =====
+function doClipboard(txt) {
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){showToast(lang==='ja'?'✅ コピー完了！LINEに貼り付けてください':'✅ Disalin! Tempel di LINE');}).catch(function(){fb(txt);});
+  } else { fb(txt); }
+}
+function fb(txt){
+  var ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0;top:0;left:0;';
+  document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);
+  showToast(lang==='ja'?'✅ コピー完了！LINEに貼り付けてください':'✅ Disalin! Tempel di LINE');
+}
+var NG = function(){ return lang==='ja'?'⚠️ 作業日と作業名を入力してください':'⚠️ Masukkan tanggal dan nama pekerjaan'; };
+
+document.getElementById('btnCopyJA').addEventListener('click',function(){ var m=buildJA();if(!m){showToast(NG());return;}doClipboard(m); });
+document.getElementById('btnCopyID').addEventListener('click',function(){ var m=buildID();if(!m){showToast(NG());return;}doClipboard(m); });
+document.getElementById('btnCopyBoth').addEventListener('click',function(){
+  var ja=buildJA(),id=buildID();if(!ja||!id){showToast(NG());return;}doClipboard(ja+'\n\n'+id);
+});
+
+document.getElementById('btnSave').addEventListener('click',function(){
+  var ja=buildJA(),id=buildID();if(!ja){showToast(NG());return;}
+  var hist=loadHistory();
+  hist.unshift({date:document.getElementById('workDate').value,ja:ja,id:id});
+  if(hist.length>50) hist.pop();
+  saveHistory(hist); renderHistory();
+  showToast(lang==='ja'?'💾 履歴に保存しました':'💾 Disimpan ke riwayat');
+});
+
+document.getElementById('btnReset').addEventListener('click',function(){
+  ['workerName','workName','district','fieldNo','observation'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('workerCount').value=1;
+  renderPhraseBtns(); updatePreview();
+  showToast(lang==='ja'?'🔄 リセットしました':'🔄 Direset');
+});
+
+// ===== 履歴 =====
+function renderHistory() {
+  var hist=loadHistory();
+  var container=document.getElementById('historyList');
+  container.innerHTML='';
+  if(!hist.length){
+    container.innerHTML='<div style="text-align:center;padding:40px 20px;color:#999;"><div style="font-size:3rem;margin-bottom:12px;">📭</div><div>'+(lang==='ja'?'まだ履歴がありません':'Belum ada riwayat')+'</div></div>';
+    return;
+  }
+  hist.forEach(function(item,i){
+    var parts=(item.date||'----').split('-');
+    var wrap=document.createElement('div');wrap.className='history-item';
+    var head=document.createElement('div');head.className='history-head';
+    head.innerHTML='<span class="h-date">📅 '+parts[0]+'年'+parts[1]+'月'+parts[2]+'日</span>';
+    var bodyJA=document.createElement('div');bodyJA.className='history-body';bodyJA.textContent=item.ja||'';
+    var bodyID=document.createElement('div');bodyID.className='history-body-id';bodyID.textContent=item.id||'';
+    var actions=document.createElement('div');actions.className='history-actions';
+    var cpJA=document.createElement('button');cpJA.className='btn btn-amber btn-sm';cpJA.textContent='📋 🇯🇵';
+    cpJA.addEventListener('click',function(){doClipboard(item.ja||'');});
+    var cpID=document.createElement('button');cpID.className='btn btn-amber btn-sm';cpID.textContent='📋 🇮🇩';
+    cpID.addEventListener('click',function(){doClipboard(item.id||'');});
+    var cpBoth=document.createElement('button');cpBoth.className='btn btn-green btn-sm';
+    cpBoth.textContent=lang==='ja'?'📋 両方':'📋 Keduanya';
+    cpBoth.addEventListener('click',function(){doClipboard((item.ja||'')+'\n\n'+(item.id||''));});
+    var dlBtn=document.createElement('button');dlBtn.className='btn btn-red btn-sm';dlBtn.textContent='🗑️';
+    dlBtn.addEventListener('click',function(){
+      var h2=loadHistory();h2.splice(i,1);saveHistory(h2);renderHistory();
+      showToast(lang==='ja'?'🗑️ 削除しました':'🗑️ Dihapus');
+    });
+    actions.appendChild(cpJA);actions.appendChild(cpID);actions.appendChild(cpBoth);actions.appendChild(dlBtn);
+    wrap.appendChild(head);wrap.appendChild(bodyJA);wrap.appendChild(bodyID);wrap.appendChild(actions);
+    container.appendChild(wrap);
+  });
+}
+
+document.getElementById('btnClearHistory').addEventListener('click',function(){
+  saveHistory([]);renderHistory();
+  showToast(lang==='ja'?'🗑️ すべて削除しました':'🗑️ Semua dihapus');
+});
+
+// ===== マスタ =====
+function renderMasterList() {
+  var works=loadWorks();
+  var ul=document.getElementById('workNameList');ul.innerHTML='';
+  if(!works.length){
+    var e=document.createElement('li');e.style.cssText='color:#999;border:none;background:none;padding:10px 14px;';
+    e.textContent=lang==='ja'?'（未登録）':'（Belum ada）';ul.appendChild(e);
+  } else {
+    works.forEach(function(w,i){
+      var li=document.createElement('li');
+      var span=document.createElement('span');span.textContent=w.ja+'　／　'+w.id;
+      var btn=document.createElement('button');btn.className='del-btn';btn.textContent='✕';btn.setAttribute('type','button');
+      btn.addEventListener('click',function(e){
+        e.stopPropagation();
+        var d2=loadWorks();d2.splice(i,1);saveWorks(d2);
+        renderMasterList();updateWorkSelect();
+        showToast(lang==='ja'?'🗑️ 削除しました':'🗑️ Dihapus');
+      });
+      li.appendChild(span);li.appendChild(btn);ul.appendChild(li);
+    });
+  }
+  updateWorkSelect();
+}
+
+function updateWorkSelect(){
+  var works=loadWorks();
+  var sel=document.getElementById('workName');
+  var cur=sel.value;
+  sel.innerHTML='<option value="">'+(lang==='ja'?'-- 選んでください --':'-- Pilih --')+'</option>';
+  works.forEach(function(w){
+    var opt=document.createElement('option');
+    var val=w.ja+'／'+w.id;
+    opt.value=val;
+    // 表示は言語に応じて
+    opt.textContent=lang==='ja'?w.ja:w.id;
+    if(val===cur)opt.selected=true;
+    sel.appendChild(opt);
+  });
+}
+
+document.getElementById('addWorkNameBtn').addEventListener('click',function(){
+  var jaVal=document.getElementById('newWorkJA').value.trim();
+  var idVal=document.getElementById('newWorkID').value.trim();
+  if(!jaVal||!idVal){showToast(lang==='ja'?'⚠️ 日本語とインドネシア語を両方入力してください':'⚠️ Masukkan keduanya (Jepang & Indonesia)');return;}
+  var works=loadWorks();
+  for(var i=0;i<works.length;i++){if(works[i].ja===jaVal){showToast(lang==='ja'?'⚠️ すでに登録されています':'⚠️ Sudah terdaftar');return;}}
+  works.push({ja:jaVal,id:idVal});saveWorks(works);
+  document.getElementById('newWorkJA').value='';
+  document.getElementById('newWorkID').value='';
+  renderMasterList();
+  showToast(lang==='ja'?'✅ 登録しました：'+jaVal+'／'+idVal:'✅ Ditambahkan: '+jaVal+'／'+idVal);
+});
+
+// ===== トースト =====
+var toastTimer;
+function showToast(msg){
+  var el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.classList.remove('show');},2800);
+}
+
+// ===== 初期化 =====
+(function(){
+  var t=new Date();
+  document.getElementById('workDate').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  applyLang();
+  renderPhraseBtns();
+})();
+</script>
+</body>
+</html>
